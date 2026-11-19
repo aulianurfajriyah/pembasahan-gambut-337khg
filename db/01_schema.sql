@@ -102,6 +102,24 @@ INSERT INTO ref.status_sekat VALUES
  ('rencana','Rencana','#c9a227'),('existing','Existing','#8b5a2b'),
  ('rusak','Rusak','#d9480f'),('dibongkar','Dibongkar','#868e96');
 
+-- Jenis konstruksi sekat (kajian Canal Blocking for Peatland Restoration, Nov 2026). Harga satuan di web
+-- (LH-KHG src/config/biaya.ts, Perdirjen P.16/2022). peta.sekat.jenis_sekat NULL = bawaan menurut kelas kanal.
+CREATE TABLE ref.jenis_sekat (kode text PRIMARY KEY, label text NOT NULL UNIQUE, cocok_untuk text, urutan smallint);
+INSERT INTO ref.jenis_sekat VALUES
+ ('beton','Beton / pasangan batu','Kanal primer',1),
+ ('box_dam','Box dam kayu/tanah (3 lapis)','Kanal primer-sekunder',2),
+ ('box_dam_kecil','Box dam kecil isi gambut (2 lapis)','Kanal tersier',3),
+ ('gambut_padat','Timbunan gambut dipadatkan (alat berat)','Kanal primer-sekunder',4),
+ ('palisade','Palisade + debris','Kanal tersier',5),
+ ('timbun_kanal','Penimbunan kanal','Kanal tersier',6),
+ ('pintu_stoplog','Pintu air / stoplog','Kanal sekunder, zona budidaya',7);
+
+-- Bawaan per kelas kanal (kesimpulan kajian): primer = beton; sekunder = box dam (gambut dipadatkan bila alat
+-- berat bisa masuk); tersier = box dam kecil (timbun kanal / pintu bila dekat permukiman/kebun); tanpa kelas = box dam.
+CREATE FUNCTION ref.jenis_sekat_bawaan(p_jenis_kanal smallint) RETURNS text
+LANGUAGE sql IMMUTABLE PARALLEL SAFE AS
+$$ SELECT CASE p_jenis_kanal WHEN 1 THEN 'beton' WHEN 3 THEN 'box_dam_kecil' ELSE 'box_dam' END $$;
+
 CREATE TABLE ref.status_pompa  (kode text PRIMARY KEY, label text NOT NULL, warna text);
 INSERT INTO ref.status_pompa VALUES
  ('rencana','Rencana','#7048e8'),('terpasang','Terpasang','#5f3dc4'),('rusak','Rusak','#d9480f');
@@ -170,6 +188,7 @@ CREATE TABLE peta.sekat (
   fid_asal         bigint UNIQUE,                     -- fid_sekat di GeoPackage
   qc_flag          text,
   dipilih_bangun   boolean NOT NULL DEFAULT false,  -- sekat final: dipilih operator untuk dibangun
+  jenis_sekat      text REFERENCES ref.jenis_sekat,  -- NULL = bawaan ref.jenis_sekat_bawaan(jenis_kanal)
   geom             geometry(Point,4326) NOT NULL
 );
 CREATE TABLE peta.sekat_konteks (   -- 1:1, hasil overlay BRGM; bisa dihitung ulang

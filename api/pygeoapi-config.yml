@@ -398,3 +398,6 @@ resources:
   simulasi-pembasahan:
     type: process
     processor: {name: gambut_processes.SimulasiPembasahan}
+  simulasi-air-tanah:
+    type: process
+    processor: {name: gambut_processes.SimulasiAirTanah}

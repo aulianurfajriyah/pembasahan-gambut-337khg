@@ -83,7 +83,10 @@ SELECT
   (SELECT jsonb_object_agg(status, n) FROM
      (SELECT status, count(*) AS n FROM alur.v_khg_status GROUP BY 1) s) AS status_alur,
   (SELECT count(*) FROM peta.sekat WHERE dipilih_bangun AND ref.varian_utama(khg_id, sumber)) AS sekat_final,
-  (SELECT count(DISTINCT khg_id) FROM peta.sekat WHERE dipilih_bangun AND ref.varian_utama(khg_id, sumber)) AS khg_dengan_sekat_final
+  (SELECT count(DISTINCT khg_id) FROM peta.sekat WHERE dipilih_bangun AND ref.varian_utama(khg_id, sumber)) AS khg_dengan_sekat_final,
+  (SELECT jsonb_object_agg(jenis, n) FROM
+     (SELECT coalesce(jenis_sekat, ref.jenis_sekat_bawaan(jenis_kanal)) AS jenis, count(*) AS n FROM peta.sekat
+       WHERE dipilih_bangun AND ref.varian_utama(khg_id, sumber) GROUP BY 1) j) AS sekat_final_jenis
   -- kanal (657 ribu baris) cukup satu kali scan untuk km aktif & total
   FROM (SELECT round(coalesce(sum(panjang_m) FILTER (WHERE status = 'aktif'), 0) / 1000, 1) AS aktif,
                round(coalesce(sum(panjang_m), 0) / 1000, 1) AS total

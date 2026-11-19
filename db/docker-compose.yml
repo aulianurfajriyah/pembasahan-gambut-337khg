@@ -41,6 +41,7 @@ services:
       - ../api/pygeoapi-config.yml:/pygeoapi/local.config.yml:ro
       - ../api/gambut_processes.py:/plugins/gambut_processes.py:ro
       - ../api/simulasi_model.py:/plugins/simulasi_model.py:ro
+      - ../api/airtanah_model.py:/plugins/airtanah_model.py:ro
       - ../simulasi:/simulasi
     restart: unless-stopped
 

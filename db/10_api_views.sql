@@ -51,7 +51,12 @@ SELECT k.id, k.kode, k.nama, p.nama AS provinsi, p.singkatan AS provinsi_singkat
        -- bbox terpisah agar klien bisa memusatkan peta tanpa mengunduh seluruh batas KHG
        k.bbox_xmin, k.bbox_ymin, k.bbox_xmax, k.bbox_ymax,
        (SELECT round(coalesce(sum(panjang_m), 0) / 1000, 1) FROM peta.kanal c
-         WHERE c.khg_id = k.id AND c.dipilih_digunakan AND ref.varian_utama(k.id, c.sumber)) AS kanal_terpilih_km
+         WHERE c.khg_id = k.id AND c.dipilih_digunakan AND ref.varian_utama(k.id, c.sumber)) AS kanal_terpilih_km,
+       -- sekat final per jenis sekat efektif, untuk biaya per jenis di web: {"beton": 3, "box_dam": 12}
+       (SELECT jsonb_object_agg(j.jenis, j.n) FROM
+          (SELECT coalesce(x.jenis_sekat, ref.jenis_sekat_bawaan(x.jenis_kanal)) AS jenis, count(*) AS n
+             FROM peta.sekat x WHERE x.khg_id = k.id AND x.dipilih_bangun AND ref.varian_utama(k.id, x.sumber)
+            GROUP BY 1) j) AS sekat_final_jenis
   FROM ref.khg k
   JOIN ref.provinsi p ON p.id = k.provinsi_utama_id
   LEFT JOIN alur.v_khg_status st ON st.khg_id = k.id
@@ -64,7 +69,8 @@ SELECT id, kode, nama, provinsi, provinsi_singkat, target_2026, luas_ha, versi, 
        reviewer, diputuskan_at, hotspot_30h, hotspot_tahun_ini, kanal_km, sekat_rencana, sekat_existing, sekat_final,
        pintu_air, pompa, kanal_aktif_km, porsi_pernah_terbakar, porsi_gambut_dalam, skor_prioritas,
        bbox_xmin, bbox_ymin, bbox_xmax, bbox_ymax, kanal_terpilih_km,
-       ST_SetSRID(ST_MakePoint((bbox_xmin + bbox_xmax) / 2, (bbox_ymin + bbox_ymax) / 2), 4326)::geometry(Point, 4326) AS geom
+       ST_SetSRID(ST_MakePoint((bbox_xmin + bbox_xmax) / 2, (bbox_ymin + bbox_ymax) / 2), 4326)::geometry(Point, 4326) AS geom,
+       sekat_final_jenis
   FROM api.khg;
 
 -- ubin MVT KHG untuk peta web (Martin sumber khg_ubin, Caddy /tiles/khg). Zoom < 8 memakai batas disederhanakan
@@ -95,7 +101,10 @@ SELECT s.id, s.kode, s.status, s.sumber, j.label AS jenis_kanal, s.kanal_id, s.e
        k.nama AS khg, d.nama AS desa, pr.nama AS perusahaan,
        b.kodefikasi, b.tipe, b.jenis_bangunan, b.bahan, b.tahun_bangun, b.pelaksana, b.anggaran,
        c.penutupan_lahan_2022, c.kerusakan_eg_2024, c.tebal_gambut_kelas, c.tahun_terbakar,
-       c.prioritas_intervensi, c.program_dmpg, s.qc_flag, s.dipilih_bangun, s.updated_at, s.updated_via, s.geom
+       c.prioritas_intervensi, c.program_dmpg, s.qc_flag, s.dipilih_bangun, s.updated_at, s.updated_via, s.geom,
+       -- jenis sekat efektif (isian operator, atau bawaan kelas kanal bila kosong)
+       coalesce(s.jenis_sekat, ref.jenis_sekat_bawaan(s.jenis_kanal)) AS jenis_sekat,
+       s.jenis_sekat IS NULL AS jenis_sekat_bawaan
   FROM peta.sekat s
   LEFT JOIN ref.jenis_kanal j ON j.kode = s.jenis_kanal
   LEFT JOIN ref.khg k ON k.id = s.khg_id

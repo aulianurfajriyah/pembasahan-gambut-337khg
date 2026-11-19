@@ -50,7 +50,7 @@
 		}
 		@proses_baca {
 			method POST
-			path_regexp ^/processes/(ringkasan-dashboard|validasi-khg|saran-lokasi-pompa|riwayat-khg|status-sinkron|simulasi-pembasahan)/execution$
+			path_regexp ^/processes/(ringkasan-dashboard|validasi-khg|saran-lokasi-pompa|riwayat-khg|status-sinkron|simulasi-pembasahan|simulasi-air-tanah)/execution$
 		}
 		reverse_proxy @proses_baca api:80
 

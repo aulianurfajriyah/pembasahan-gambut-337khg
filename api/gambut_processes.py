@@ -1,7 +1,7 @@
 """OGC API - Processes untuk Pembasahan Gambut (plugin pygeoapi).
 
 Proses baca (publik): ringkasan-dashboard, validasi-khg, saran-lokasi-pompa, riwayat-khg, status-sinkron,
-                      simulasi-pembasahan
+                      simulasi-pembasahan, simulasi-air-tanah
 Proses tulis (wajib login di proxy): ajukan-review, putuskan-review, refresh-statistik
 """
 import json
@@ -196,6 +196,21 @@ class StatusSinkron(_Base):
                              {'khg': int(data['khg_id']) if data.get('khg_id') is not None else None}))
 
 
+# sekat/pompa/jalur varian DEM (sumber IMPOR_KHG:<kode>): hanya varian grid ini; tanpa varian: varian utama
+FILTER_VARIAN = """CASE WHEN CAST(:varian AS text) IS NULL THEN ref.varian_utama(khg_id, sumber)
+                        ELSE left(coalesce(sumber, ''), 10) <> 'IMPOR_KHG:'
+                             OR sumber = 'IMPOR_KHG:' || CAST(:varian AS text) END"""
+
+
+def _sekat(kid, epsg, varian):
+    return query(f"""
+        SELECT id, kode, status, dipilih_bangun AS final,
+               ST_X(ST_Transform(geom, :epsg)) AS x, ST_Y(ST_Transform(geom, :epsg)) AS y,
+               ST_X(geom) AS lon, ST_Y(geom) AS lat
+          FROM peta.sekat WHERE khg_id = :khg AND status IN ('existing', 'rencana') AND {FILTER_VARIAN}""",
+                 {'khg': kid, 'epsg': epsg, 'varian': varian})
+
+
 class SimulasiPembasahan(_Base):
     META = meta('simulasi-pembasahan', 'Simulasi pembasahan',
                 'Perkiraan cepat (indikatif) muka air tanah sebelum/sesudah sekat dibangun untuk satu KHG: '
@@ -245,15 +260,7 @@ class SimulasiPembasahan(_Base):
             grid = model.muat(kid, varian)
             varian = grid['meta'].get('varian')
             # sekat varian DEM (sumber IMPOR_KHG:<kode>): hanya varian grid ini; tanpa varian: varian utama
-            sekat = query("""
-                SELECT id, kode, status, dipilih_bangun AS final,
-                       ST_X(ST_Transform(geom, :epsg)) AS x, ST_Y(ST_Transform(geom, :epsg)) AS y,
-                       ST_X(geom) AS lon, ST_Y(geom) AS lat
-                  FROM peta.sekat WHERE khg_id = :khg AND status IN ('existing', 'rencana')
-                   AND CASE WHEN CAST(:varian AS text) IS NULL THEN ref.varian_utama(khg_id, sumber)
-                            ELSE left(coalesce(sumber, ''), 10) <> 'IMPOR_KHG:'
-                                 OR sumber = 'IMPOR_KHG:' || CAST(:varian AS text) END""",
-                          {'khg': kid, 'epsg': grid['meta']['epsg'], 'varian': varian})
+            sekat = _sekat(kid, grid['meta']['epsg'], varian)
             hotspot = query("""
                 SELECT waktu, ST_X(ST_Transform(geom, :epsg)) AS x, ST_Y(ST_Transform(geom, :epsg)) AS y,
                        ST_X(geom) AS lon, ST_Y(geom) AS lat
@@ -290,4 +297,59 @@ class SimulasiPembasahan(_Base):
 @lru_cache(maxsize=6)   # ponytail: cache per worker (±10 MB per hasil); simulasi sama diulang = instan
 def _simulasi(kunci):
     import simulasi_model as model
+    return model.jalankan(*json.loads(kunci)[0])
+
+
+class SimulasiAirTanah(_Base):
+    META = meta('simulasi-air-tanah', 'Simulasi air tanah',
+                'Muka air tanah harian pada sel 100 m (Boussinesq 2D, Urzainki dkk.) selama kemarau untuk satu KHG: '
+                'sekat existing, + sekat final/rencana, dan + bagi air pompa (jalur pompa repeat-pump atau semua kanal). '
+                'Tanpa khg_id: parameter bawaan dan pilihan.',
+                {'khg_id': ('ID KHG', INT, False),
+                 'varian': ('Kode varian DEM (ref.varian_dem); bawaan = varian utama', {'type': 'string'}, False),
+                 'skenario': ('final = existing + sekat final; rencana = existing + semua rencana',
+                              {'type': 'string', 'enum': ['final', 'rencana']}, False),
+                 'gambut': ('Parameter hidrolika gambut tropis', {'type': 'string', 'enum': ['kecil', 'besar']}, False),
+                 'sumber_pompa': ('jalur = kanal di jalur pompa; semua = semua kanal dijaga pompa',
+                                  {'type': 'string', 'enum': ['jalur', 'semua']}, False),
+                 'parameter': ('Parameter model (lihat keluaran tanpa khg_id)', {'type': 'object'}, False)},
+                'Ringkasan, deret harian, kebutuhan air pompa, dan peta per hari (PNG)', {'khg_id': 650})
+
+    def run(self, data):
+        import airtanah_model as model
+        if data.get('khg_id') is None:
+            return {'skenario': model.SKENARIO, 'gambut': {k: v[1] for k, v in model.GAMBUT.items()},
+                    'sumber_pompa': model.SUMBER_POMPA, 'sel_m': model.SEL_M,
+                    'parameter': {k: {'bawaan': v[0], 'min': v[1], 'maks': v[2], 'keterangan': v[3]}
+                                  for k, v in model.PARAM.items()}}
+        kid = khg_id(data)
+        varian = data.get('varian')
+        if varian is not None and (not isinstance(varian, str) or not varian.isalnum()):
+            raise ProcessorExecuteError('varian tidak valid')
+        try:
+            grid = model.sm.muat(kid, varian)
+            varian = grid['meta'].get('varian')
+            epsg = grid['meta']['epsg']
+            prm = {'khg': kid, 'epsg': epsg, 'varian': varian}
+            pompa = query(f"""
+                SELECT kode, kapasitas_m3_menit::float8 AS kapasitas_m3_menit,
+                       ST_X(ST_Transform(geom, :epsg)) AS x, ST_Y(ST_Transform(geom, :epsg)) AS y
+                  FROM peta.pompa WHERE khg_id = :khg AND status <> 'rusak' AND {FILTER_VARIAN}""", prm)
+            jalur = [(r['x'], r['y']) for r in query(f"""
+                SELECT ST_X(d.geom) AS x, ST_Y(d.geom) AS y
+                  FROM peta.jalur_pompa j,
+                       ST_DumpPoints(ST_Segmentize(ST_Transform(j.geom, :epsg), 50)) d
+                 WHERE j.khg_id = :khg AND {FILTER_VARIAN}""",
+                                                     prm)]
+            return _air_tanah(json.dumps([[kid, _sekat(kid, epsg, varian), data.get('skenario') or 'final',
+                                           data.get('parameter') or {}, data.get('gambut') or 'kecil',
+                                           data.get('sumber_pompa') or 'jalur', jalur, pompa, varian],
+                                          grid['meta'].get('dibuat')], default=str))
+        except ValueError as err:
+            raise ProcessorExecuteError(str(err)) from err
+
+
+@lru_cache(maxsize=4)   # ±1 MB per hasil
+def _air_tanah(kunci):
+    import airtanah_model as model
     return model.jalankan(*json.loads(kunci)[0])

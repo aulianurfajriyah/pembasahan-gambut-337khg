@@ -96,6 +96,7 @@ jobs:
             -v "$PWD/api/pygeoapi-config.yml:/pygeoapi/local.config.yml:ro" \
             -v "$PWD/api/gambut_processes.py:/plugins/gambut_processes.py:ro" \
             -v "$PWD/api/simulasi_model.py:/plugins/simulasi_model.py:ro" \
+            -v "$PWD/api/airtanah_model.py:/plugins/airtanah_model.py:ro" \
             -v "$PWD/simulasi:/simulasi" \
             "$(grep -o 'geopython/pygeoapi:[^ ]*' db/docker-compose.yml)"
       - name: uji asap API
