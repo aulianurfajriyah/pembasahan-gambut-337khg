@@ -32,7 +32,18 @@ SELECT DISTINCT s.id
 
 CREATE SCHEMA IF NOT EXISTS cadangan;
 CREATE TABLE IF NOT EXISTS cadangan.sekat AS SELECT now() AS dicadangkan_at, * FROM peta.sekat WITH NO DATA;
-INSERT INTO cadangan.sekat SELECT now(), s.* FROM peta.sekat s WHERE s.id IN (SELECT id FROM sekat_pintu);
+-- kolom baru peta.sekat ikut ke cadangan; salinan per nama kolom (sama dengan impor.cadangkan di impor_paket.sql)
+DO $$
+DECLARE kolom text;
+BEGIN
+  EXECUTE (SELECT string_agg(format('ALTER TABLE cadangan.sekat ADD COLUMN IF NOT EXISTS %I %s', attname,
+                                    format_type(atttypid, atttypmod)), '; ')
+             FROM pg_attribute WHERE attrelid = 'peta.sekat'::regclass AND attnum > 0 AND NOT attisdropped);
+  SELECT string_agg(quote_ident(attname), ', ' ORDER BY attnum) INTO kolom
+    FROM pg_attribute WHERE attrelid = 'peta.sekat'::regclass AND attnum > 0 AND NOT attisdropped;
+  EXECUTE format('INSERT INTO cadangan.sekat (dicadangkan_at, %s) SELECT now(), %s FROM peta.sekat
+                   WHERE id IN (SELECT id FROM sekat_pintu)', kolom, kolom);
+END $$;
 DELETE FROM peta.sekat_bangunan WHERE sekat_id IN (SELECT id FROM sekat_pintu);
 DELETE FROM peta.sekat_konteks WHERE sekat_id IN (SELECT id FROM sekat_pintu);
 DELETE FROM peta.sekat WHERE id IN (SELECT id FROM sekat_pintu);

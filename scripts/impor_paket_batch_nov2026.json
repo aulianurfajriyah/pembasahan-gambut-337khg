@@ -1,0 +1,123 @@
+{
+ "keterangan": "Paket KHG batch Docker Nov 2026 (zip per KHG), disiapkan scripts/siapkan_paket_zip.py.",
+ "akar": "~/Documents/Work/Geodesi/2026/Karhutla/KHG",
+ "khg": [
+  {
+   "id": 280,
+   "folder": "batch_nov2026/14.02.02_indragiri_ekok",
+   "zip_drive": "14.02.02_indragiri_ekok.zip",
+   "bersama": {
+    "khg": "batch_nov2026/14.02.02_indragiri_ekok/00_inputs/khg.gpkg",
+    "kanal": "batch_nov2026/14.02.02_indragiri_ekok/00_inputs/canals.gpkg",
+    "sungai": "batch_nov2026/14.02.02_indragiri_ekok/00_inputs/rivers.gpkg",
+    "unit_prioritas": "batch_nov2026/14.02.02_indragiri_ekok/04_prioritisation/deltadtm/unit_prioritas.gpkg",
+    "gambut": "batch_nov2026/14.02.02_indragiri_ekok/peat_depth_utm.tif"
+   },
+   "varian": [
+    {
+     "kode": "DELTADTM",
+     "label": "deltaDTM 30 m",
+     "dem": "batch_nov2026/14.02.02_indragiri_ekok/01_dem/processed/deltadtm/dtm_corrected.tif",
+     "catatan": "Model pompa tidak menghasilkan stasiun/rute/pintu air; hanya kanal terpilih dan sekat usulan (optimised).",
+     "kanal_terpilih": "batch_nov2026/14.02.02_indragiri_ekok/05_pump/deltadtm/indragiri_ekok.gpkg|canal_segments?selected = 1",
+     "sekat_usulan": "batch_nov2026/14.02.02_indragiri_ekok/05_pump/deltadtm/indragiri_ekok.gpkg|sekat_optimised"
+    }
+   ],
+   "keterangan": "tanpa SITMAT"
+  },
+  {
+   "id": 281,
+   "folder": "batch_nov2026/14.04.08_indragiri_enok",
+   "zip_drive": "14.04.08_indragiri_enok.zip",
+   "bersama": {
+    "khg": "batch_nov2026/14.04.08_indragiri_enok/00_inputs/khg.gpkg",
+    "kanal": "batch_nov2026/14.04.08_indragiri_enok/00_inputs/canals.gpkg",
+    "sungai": "batch_nov2026/14.04.08_indragiri_enok/00_inputs/rivers.gpkg",
+    "unit_prioritas": "batch_nov2026/14.04.08_indragiri_enok/04_prioritisation/deltadtm/unit_prioritas.gpkg",
+    "gambut": "batch_nov2026/14.04.08_indragiri_enok/peat_depth_utm.tif"
+   },
+   "varian": [
+    {
+     "kode": "DELTADTM",
+     "label": "deltaDTM 30 m",
+     "dem": "batch_nov2026/14.04.08_indragiri_enok/01_dem/processed/deltadtm/dtm_corrected.tif",
+     "catatan": "Model pompa tidak menghasilkan stasiun/rute/pintu air; hanya kanal terpilih dan sekat usulan (optimised).",
+     "kanal_terpilih": "batch_nov2026/14.04.08_indragiri_enok/05_pump/deltadtm/indragiri_enok.gpkg|canal_segments?selected = 1",
+     "sekat_usulan": "batch_nov2026/14.04.08_indragiri_enok/05_pump/deltadtm/indragiri_enok.gpkg|sekat_optimised"
+    }
+   ],
+   "keterangan": "tanpa SITMAT"
+  },
+  {
+   "id": 559,
+   "folder": "batch_nov2026/16.03.02_musi_aek_lematang",
+   "zip_drive": "16.03.02_musi_aek_lematang.zip",
+   "bersama": {
+    "khg": "batch_nov2026/16.03.02_musi_aek_lematang/00_inputs/khg.gpkg",
+    "kanal": "batch_nov2026/16.03.02_musi_aek_lematang/00_inputs/canals.gpkg",
+    "sungai": "batch_nov2026/16.03.02_musi_aek_lematang/00_inputs/rivers.gpkg",
+    "unit_prioritas": "batch_nov2026/16.03.02_musi_aek_lematang/04_prioritisation/deltadtm/unit_prioritas.gpkg",
+    "tma_stasiun": "batch_nov2026/16.03.02_musi_aek_lematang/tma_stasiun.gpkg",
+    "tma_harian": "batch_nov2026/16.03.02_musi_aek_lematang/00_inputs/sitmat/daily_long.csv",
+    "gambut": "batch_nov2026/16.03.02_musi_aek_lematang/peat_depth_utm.tif"
+   },
+   "varian": [
+    {
+     "kode": "DELTADTM",
+     "label": "deltaDTM 30 m",
+     "dem": "batch_nov2026/16.03.02_musi_aek_lematang/01_dem/processed/deltadtm/dtm_corrected.tif",
+     "catatan": "Model pompa tidak menghasilkan stasiun/rute/pintu air; hanya kanal terpilih dan sekat usulan (optimised).",
+     "kanal_terpilih": "batch_nov2026/16.03.02_musi_aek_lematang/05_pump/deltadtm/musi_aek_lematang.gpkg|canal_segments?selected = 1",
+     "sekat_usulan": "batch_nov2026/16.03.02_musi_aek_lematang/05_pump/deltadtm/musi_aek_lematang.gpkg|sekat_optimised"
+    }
+   ]
+  },
+  {
+   "id": 357,
+   "folder": "batch_nov2026/61.09.04_kapuas_asam",
+   "zip_drive": "61.09.04_kapuas_asam.zip",
+   "bersama": {
+    "khg": "batch_nov2026/61.09.04_kapuas_asam/00_inputs/khg.gpkg",
+    "kanal": "batch_nov2026/61.09.04_kapuas_asam/00_inputs/canals.gpkg",
+    "sungai": "batch_nov2026/61.09.04_kapuas_asam/00_inputs/rivers.gpkg",
+    "unit_prioritas": "batch_nov2026/61.09.04_kapuas_asam/04_prioritisation/deltadtm/unit_prioritas.gpkg",
+    "gambut": "batch_nov2026/61.09.04_kapuas_asam/peat_depth_utm.tif"
+   },
+   "varian": [
+    {
+     "kode": "DELTADTM",
+     "label": "deltaDTM 30 m",
+     "dem": "batch_nov2026/61.09.04_kapuas_asam/01_dem/processed/deltadtm/dtm_corrected.tif",
+     "catatan": "Model pompa tidak menghasilkan stasiun/rute/pintu air; hanya kanal terpilih dan sekat usulan (optimised).",
+     "kanal_terpilih": "batch_nov2026/61.09.04_kapuas_asam/05_pump/deltadtm/kapuas_asam.gpkg|canal_segments?selected = 1",
+     "sekat_usulan": "batch_nov2026/61.09.04_kapuas_asam/05_pump/deltadtm/kapuas_asam.gpkg|sekat_optimised"
+    }
+   ],
+   "keterangan": "tanpa SITMAT"
+  },
+  {
+   "id": 171,
+   "folder": "batch_nov2026/64.02-08.01_belayan_kelinjau",
+   "zip_drive": "64.02-08.01_belayan_kelinjau.zip",
+   "bersama": {
+    "khg": "batch_nov2026/64.02-08.01_belayan_kelinjau/00_inputs/khg.gpkg",
+    "kanal": "batch_nov2026/64.02-08.01_belayan_kelinjau/00_inputs/canals.gpkg",
+    "sungai": "batch_nov2026/64.02-08.01_belayan_kelinjau/00_inputs/rivers.gpkg",
+    "unit_prioritas": "batch_nov2026/64.02-08.01_belayan_kelinjau/04_prioritisation/deltadtm/unit_prioritas.gpkg",
+    "tma_stasiun": "batch_nov2026/64.02-08.01_belayan_kelinjau/tma_stasiun.gpkg",
+    "tma_harian": "batch_nov2026/64.02-08.01_belayan_kelinjau/00_inputs/sitmat/daily_long.csv",
+    "gambut": "batch_nov2026/64.02-08.01_belayan_kelinjau/peat_depth_utm.tif"
+   },
+   "varian": [
+    {
+     "kode": "DELTADTM",
+     "label": "deltaDTM 30 m",
+     "dem": "batch_nov2026/64.02-08.01_belayan_kelinjau/01_dem/processed/deltadtm/dtm_corrected.tif",
+     "catatan": "Model pompa tidak menghasilkan stasiun/rute/pintu air; hanya kanal terpilih dan sekat usulan (optimised).",
+     "kanal_terpilih": "batch_nov2026/64.02-08.01_belayan_kelinjau/05_pump/deltadtm/belayan_kelinjau.gpkg|canal_segments?selected = 1",
+     "sekat_usulan": "batch_nov2026/64.02-08.01_belayan_kelinjau/05_pump/deltadtm/belayan_kelinjau.gpkg|sekat_optimised"
+    }
+   ]
+  }
+ ]
+}

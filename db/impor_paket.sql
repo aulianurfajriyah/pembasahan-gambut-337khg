@@ -66,16 +66,22 @@ BEGIN
                    WHERE khg_id = $1 AND kode ~ ''\d+$''', tabel) INTO n USING khg;
   RETURN n;
 END $$;
--- salin baris yang akan dihapus ke cadangan.<tabel> (dibuat bila belum ada)
+-- salin baris yang akan dihapus ke cadangan.<tabel> (dibuat bila belum ada). Kolom yang ditambahkan ke tabel
+-- asal setelah cadangan dibuat ikut ditambahkan; salinan per nama kolom, bukan posisi.
 CREATE OR REPLACE FUNCTION impor.cadangkan(tabel regclass, syarat text) RETURNS bigint
 LANGUAGE plpgsql AS $$
-DECLARE t text := 'cadangan.' || split_part(tabel::text, '.', 2); n bigint;
+DECLARE t text := 'cadangan.' || split_part(tabel::text, '.', 2); n bigint; kolom text;
 BEGIN
   CREATE SCHEMA IF NOT EXISTS cadangan;
   IF to_regclass(t) IS NULL THEN
     EXECUTE format('CREATE TABLE %s AS SELECT now() AS dicadangkan_at, * FROM %s WITH NO DATA', t, tabel);
   END IF;
-  EXECUTE format('INSERT INTO %s SELECT now(), * FROM %s WHERE %s', t, tabel, syarat);
+  EXECUTE (SELECT string_agg(format('ALTER TABLE %s ADD COLUMN IF NOT EXISTS %I %s', t, attname,
+                                    format_type(atttypid, atttypmod)), '; ')
+             FROM pg_attribute WHERE attrelid = tabel AND attnum > 0 AND NOT attisdropped);
+  SELECT string_agg(quote_ident(attname), ', ' ORDER BY attnum) INTO kolom
+    FROM pg_attribute WHERE attrelid = tabel AND attnum > 0 AND NOT attisdropped;
+  EXECUTE format('INSERT INTO %s (dicadangkan_at, %s) SELECT now(), %s FROM %s WHERE %s', t, kolom, kolom, tabel, syarat);
   GET DIAGNOSTICS n = ROW_COUNT;
   RETURN n;
 END $$;

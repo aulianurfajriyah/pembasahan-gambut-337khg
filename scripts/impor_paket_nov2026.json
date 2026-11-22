@@ -1,0 +1,60 @@
+{
+  "keterangan": "Paket KHG batch Docker Nov 2026 (Drive Docker_batch_run_112026, satu folder per KHG). Berkas: <path>[|<layer>][?<where>]. peat_depth.tif dalam cm (nodata -8888) -> peat_depth_m.tif: gdal_calc --calc=\"where((A>=0)&(A<2000),A/100.0,-9999)\" --NoDataValue=-9999. Sekat existing, hotspot dan areal terbakar tidak diganti: data di DB lebih lengkap (sekat BRGM+perusahaan, overlay nasional).",
+  "akar": "~/Documents/Work/Geodesi/2026/Karhutla/KHG",
+  "khg": [
+    {
+      "id": 157, "folder": "KHG Barumun Kubu deltaDTM",
+      "bersama": {
+        "khg": "KHG Barumun Kubu deltaDTM/khg.gpkg",
+        "kanal": "KHG Barumun Kubu deltaDTM/canals.gpkg",
+        "sungai": "KHG Barumun Kubu deltaDTM/rivers.gpkg",
+        "unit_prioritas": "KHG Barumun Kubu deltaDTM/unit_prioritas.gpkg",
+        "tma_stasiun": "KHG Barumun Kubu deltaDTM/sitmat/tma_stasiun.gpkg",
+        "tma_harian": "KHG Barumun Kubu deltaDTM/sitmat/daily_long.csv",
+        "gambut": "KHG Barumun Kubu deltaDTM/peat_depth_m.tif"
+      },
+      "varian": [
+        {"kode": "DELTADTM", "label": "deltaDTM 30 m", "dem": "KHG Barumun Kubu deltaDTM/dtm_corrected.tif",
+         "catatan": "Model pompa tidak menghasilkan stasiun/rute/pintu air; hanya kanal terpilih dan sekat usulan (optimised).",
+         "kanal_terpilih": "KHG Barumun Kubu deltaDTM/barumun_kubu.gpkg|canal_segments?selected = 1",
+         "sekat_usulan": "KHG Barumun Kubu deltaDTM/barumun_kubu.gpkg|sekat_optimised"}
+      ]
+    },
+    {
+      "id": 634, "folder": "KHG Rokan Siak Kecil deltaDTM",
+      "bersama": {
+        "khg": "KHG Rokan Siak Kecil deltaDTM/khg.gpkg",
+        "kanal": "KHG Rokan Siak Kecil deltaDTM/canals.gpkg",
+        "sungai": "KHG Rokan Siak Kecil deltaDTM/rivers.gpkg",
+        "unit_prioritas": "KHG Rokan Siak Kecil deltaDTM/unit_prioritas.gpkg",
+        "tma_stasiun": "KHG Rokan Siak Kecil deltaDTM/sitmat/tma_stasiun.gpkg",
+        "tma_harian": "KHG Rokan Siak Kecil deltaDTM/sitmat/daily_long.csv",
+        "gambut": "KHG Rokan Siak Kecil deltaDTM/peat_depth_m.tif"
+      },
+      "varian": [
+        {"kode": "DELTADTM", "label": "deltaDTM 30 m", "dem": "KHG Rokan Siak Kecil deltaDTM/dtm_corrected.tif",
+         "catatan": "Model pompa tidak menghasilkan stasiun/rute/pintu air; hanya kanal terpilih dan sekat usulan (optimised).",
+         "kanal_terpilih": "KHG Rokan Siak Kecil deltaDTM/rokan_siak_kecil.gpkg|canal_segments?selected = 1",
+         "sekat_usulan": "KHG Rokan Siak Kecil deltaDTM/rokan_siak_kecil.gpkg|sekat_optimised"}
+      ]
+    },
+    {
+      "id": 486, "folder": "KHG Mandiangin Siak deltaDTM",
+      "keterangan": "Tanpa SITMAT. blocks.gpkg (143) memuat semua 114 sekat existing PERUSAHAAN di DB + 29 baru, jadi ikut diganti. peat_depth.tif sudah meter (0,0009 derajat, nodata NaN) -> peat_depth_utm.tif: gdalwarp -t_srs EPSG:32647 -tr 100 100 -r near.",
+      "bersama": {
+        "khg": "KHG Mandiangin Siak deltaDTM/khg.gpkg",
+        "kanal": "KHG Mandiangin Siak deltaDTM/canals.gpkg",
+        "sungai": "KHG Mandiangin Siak deltaDTM/rivers.gpkg",
+        "sekat_existing": "KHG Mandiangin Siak deltaDTM/blocks.gpkg",
+        "unit_prioritas": "KHG Mandiangin Siak deltaDTM/unit_prioritas.gpkg",
+        "gambut": "KHG Mandiangin Siak deltaDTM/peat_depth_utm.tif"
+      },
+      "varian": [
+        {"kode": "DELTADTM", "label": "deltaDTM 30 m", "dem": "KHG Mandiangin Siak deltaDTM/dtm_corrected.tif",
+         "catatan": "Model pompa tidak menghasilkan stasiun/rute/pintu air; hanya kanal terpilih dan sekat usulan (optimised).",
+         "kanal_terpilih": "KHG Mandiangin Siak deltaDTM/mandiangin_siak.gpkg|canal_segments?selected = 1",
+         "sekat_usulan": "KHG Mandiangin Siak deltaDTM/mandiangin_siak.gpkg|sekat_optimised"}
+      ]
+    }
+  ]
+}

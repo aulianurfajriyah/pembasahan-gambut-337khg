@@ -12,6 +12,8 @@ services:
     container_name: gambut_web
     environment:
       ESTIMASI_BIAYA_PER_SEKAT: ${ESTIMASI_BIAYA_PER_SEKAT:-}
+      # token akses web, nama:token dipisah koma (LH-KHG src/lib/akses.ts); kosong = web terkunci
+      ACCESS_TOKENS: ${ACCESS_TOKENS:-}
     restart: unless-stopped
   proxy:
     environment:
